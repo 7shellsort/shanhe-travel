@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#16332b">
+<meta name="description" content="山河食帖：一方水土，一味人间。逛全国 31 个省级行政区、337 个城市/目的地的游玩攻略，看行程与美食、查实时天气、收藏心仪目的地，或按天气选一座城出发。">
+<title>山河食帖 · 全国游玩攻略与天气选城</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="browse.css">
+<link rel="stylesheet" href="integration.css">
+</head>
+<body>
+
+<!-- ============ 顶栏：品牌 + 双 Tab（逛攻略 / 按天气选城） + 设置 ============ -->
+<header id="appHeader" class="app-header">
+  <div class="app-header-inner">
+    <a class="app-brand" id="appBrand" href="#browse" aria-label="山河食帖 · 回到逛攻略首页">
+      <img src="assets/logo-reverse.svg" alt="山河食帖" width="202" height="48">
+    </a>
+
+    <nav class="app-tabs" role="tablist" aria-label="主导航">
+      <button type="button" class="app-tab is-active" id="tabBrowse" role="tab" aria-selected="true" aria-controls="browseView" data-view="browse" tabindex="0">
+        <svg class="app-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span>逛攻略</span>
+      </button>
+      <button type="button" class="app-tab" id="tabPlanner" role="tab" aria-selected="false" aria-controls="plannerView" data-view="planner" tabindex="-1">
+        <svg class="app-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg>
+        <span>按天气选城</span>
+      </button>
+    </nav>
+
+    <div class="head-right">
+      <span id="modeBadge" class="mode-badge"></span>
+      <button id="btnSettings" class="btn-ghost" type="button" title="数据源设置">⚙ 设置</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 逛攻略：山河食帖省市浏览模块（由 browse.js 挂载） ============ -->
+<div id="browseView"></div>
+
+<!-- ============ 按天气选城：tour-weather 原规划器（保留 app.js 依赖的全部 ID） ============ -->
+<main id="plannerView" class="hidden" aria-hidden="true">
+  <!-- ============ 首次使用提示（未配置 Key 时显示） ============ -->
+  <div id="keyTip" class="key-tip hidden">
+    <div class="key-tip-text">
+      <b>没有内置 API Key。</b>不填也能用：天气走 Open-Meteo，远期走本地气候平均。
+      想显示和风的中文天气文案、生活指数和实时景点，可以去「设置」填自己的免费 Key（各 1 分钟）。
+    </div>
+    <div class="key-tip-actions">
+      <button id="btnKeyTipSet" class="mini-btn" type="button">去设置</button>
+      <button id="btnKeyTipClose" class="mini-btn" type="button">知道了</button>
+    </div>
+  </div>
+
+  <!-- ============ 查询区 ============ -->
+  <section class="card query-card">
+    <div class="q-grid">
+      <div class="field q-city">
+        <label>目的城市（可多选，不限数量）</label>
+        <div class="city-picker">
+          <input id="citySearch" type="text" placeholder="输入城市名或拼音搜索，如：北京 / beijing" autocomplete="off">
+          <div id="cityDrop" class="city-drop hidden"></div>
+        </div>
+        <div class="city-quick">
+          <button id="btnSelectAllCities" class="mini-btn" type="button">全选全部城市</button>
+          <button id="btnClearCities" class="mini-btn" type="button">清空</button>
+          <span id="cityCountHint" class="hint"></span>
+        </div>
+        <div id="selectedChips" class="chips"></div>
+      </div>
+      <div class="field">
+        <label>出发日期</label>
+        <input id="startDate" type="date">
+      </div>
+      <div class="field">
+        <label>返回日期</label>
+        <input id="endDate" type="date">
+      </div>
+    </div>
+
+    <!-- 日期模式 / 行程天数 / 旅游天数区间匹配 -->
+    <div class="q-grid q-row-mode">
+      <div class="field">
+        <label>日期安排</label>
+        <select id="dateMode">
+          <option value="fixed">固定日期</option>
+          <option value="flex">未来 15 天内灵活安排</option>
+        </select>
+        <div class="hint" id="dateModeHint">按上面的起止日期分析</div>
+      </div>
+      <div class="field">
+        <label>行程天数 n</label>
+        <input id="tripDays" type="number" min="1" max="15" step="1" value="5" disabled>
+        <div class="hint" id="tripDaysHint">固定日期模式下由起止日期自动计算</div>
+      </div>
+      <div class="field">
+        <label>旅游天数匹配</label>
+        <label class="check-line"><input type="checkbox" id="daysFitOnly" checked> 只看建议游玩天数合适的城市</label>
+        <div class="hint" id="daysFitHint">行程 n 天在「建议天数 ±1 天」内视为合适</div>
+      </div>
+    </div>
+
+    <div class="q-grid q-row-prov">
+      <div class="field">
+        <label>省份（可选）</label>
+        <select id="provinceSel">
+          <option value="">不限（只分析已选城市）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>本省概览</label>
+        <div class="hint" id="provinceHint">选省份后，分析时自动纳入本省全部候选城市</div>
+      </div>
+    </div>
+
+    <div class="q-grid q-row2">
+      <div class="field slider-field">
+        <label>期望最高温度 <b class="val" id="tmaxVal">26</b>°C</label>
+        <input type="range" id="tmax" min="0" max="42" value="26">
+        <div class="hint">当天最高温 ≤ 期望值即达标</div>
+      </div>
+      <div class="field slider-field">
+        <label>期望最低温度 <b class="val" id="tminVal">15</b>°C</label>
+        <input type="range" id="tmin" min="-15" max="30" value="15">
+        <div class="hint">当天最低温 ≥ 期望值即达标</div>
+      </div>
+      <div class="field slider-field">
+        <label>期望最多下雨天数 <b class="val" id="rainVal">2</b> 天</label>
+        <input type="range" id="rainDays" min="0" max="10" value="2">
+        <div class="hint" id="rainHint">整个行程最多允许 2 天下雨</div>
+      </div>
+      <div class="field">
+        <label>天气偏好</label>
+        <select id="pref">
+          <option value="any">不限</option>
+          <option value="sunny">偏好晴/多云</option>
+          <option value="norain">只要不下雨就好</option>
+        </select>
+        <div class="hint">用于城市间的软性微调排序</div>
+      </div>
+    </div>
+
+    <div class="q-grid q-row3">
+      <div class="field">
+        <label>出发地</label>
+        <select id="originSel">
+          <option value="deqing">浙江德清</option>
+          <option value="shanghai">上海</option>
+          <option value="custom">自定义…</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>出行方式</label>
+        <select id="modeSel">
+          <option value="rail">高铁</option>
+          <option value="air">飞机</option>
+        </select>
+      </div>
+      <div class="field" id="customOriginField">
+        <label>自定义出发地</label>
+        <div class="key-row">
+          <input id="customOrigin" type="text" placeholder="输入城市名，如：杭州">
+          <button id="btnCustomOrigin" class="btn-ghost">确定</button>
+        </div>
+        <div class="hint" id="originHint">从浙江德清出发 · 高铁</div>
+      </div>
+    </div>
+
+    <div class="q-actions">
+      <button id="btnAnalyze" class="btn-primary">🔍 开始分析</button>
+      <button id="btnAll" class="btn-ghost">🏙 分析全部城市</button>
+      <span id="queryHint" class="hint"></span>
+    </div>
+
+    <div id="suggestBar" class="suggest-bar hidden">
+      <div class="sug-title">💡 软性调整建议</div>
+      <div id="sugChips"></div>
+    </div>
+  </section>
+
+  <!-- ============ 每月推荐 ============ -->
+  <section id="monthlyCard" class="card monthly-card hidden">
+    <div class="card-head">
+      <h2 id="monthlyTitle">📅 本月推荐</h2>
+      <span class="hint">季节气候 + 权威旅行榜单</span>
+    </div>
+    <div id="monthlyGrid" class="monthly-grid"></div>
+    <div class="monthly-actions">
+      <button id="btnMonthlyAnalyze" class="btn-primary">一键分析推荐城市</button>
+      <span id="monthlyHint" class="hint"></span>
+    </div>
+    <div id="monthlySource" class="monthly-source"></div>
+  </section>
+
+  <!-- ============ 省份示意 ============ -->
+  <section id="provinceCard" class="card province-card hidden">
+    <div class="card-head">
+      <h2 id="provinceTitle">🗺 省份示意</h2>
+      <span id="provinceLegend" class="hint"></span>
+    </div>
+    <div class="prov-body">
+      <div id="provinceMap" class="map-box prov-map-box"></div>
+      <div class="prov-side">
+        <div class="prov-side-head">
+          <span class="prov-side-title">本省候选城市</span>
+          <span id="provinceCount" class="muted"></span>
+        </div>
+        <div id="provincePreview" class="prov-preview"><span class="hint">未选择省份</span></div>
+        <div id="provinceSummary" class="prov-summary"></div>
+        <div class="hint prov-side-tip">点击城市名可加入/移出「目的城市」；分析后排行里可用「只看本省」过滤。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 结果区 ============ -->
+  <section id="results" class="hidden">
+    <div id="alertBar" class="alert-bar hidden"></div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-head"><h2>🗺 匹配地图</h2><span id="mapLegend" class="hint"></span></div>
+        <div id="map" class="map-box"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>🏆 城市匹配排行</h2>
+          <div class="rank-tools">
+            <div class="sort-toggle" id="sortToggle">
+              <button class="sort-btn active" data-sort="overall">综合分</button>
+              <button class="sort-btn" data-sort="tourism">旅游分</button>
+            </div>
+            <button id="btnOnlyProv" class="mini-btn prov-only-btn hidden" title="只显示所选省份的候选城市">只看本省</button>
+            <input id="rankFilter" class="rank-filter" type="text" placeholder="筛选城市…">
+          </div>
+        </div>
+        <div class="rain-filter" id="rainFilterBar">
+          <span class="rain-label">下雨天数：</span>
+          <button class="rain-chip active" data-rain="all">不限</button>
+          <button class="rain-chip" data-rain="0">0天</button>
+          <button class="rain-chip" data-rain="1">1天</button>
+          <button class="rain-chip" data-rain="2">2天</button>
+          <button class="rain-chip" data-rain="3">3天</button>
+          <button class="rain-chip" data-rain="4">4天及以上</button>
+        </div>
+        <div class="rain-filter" id="railFilterBar">
+          <span class="rain-label">高铁时长：</span>
+          <button class="rain-chip active" data-rail="all">不限</button>
+          <button class="rain-chip" data-rail="0">2h以内</button>
+          <button class="rain-chip" data-rail="1">2-3h</button>
+          <button class="rain-chip" data-rail="2">3-5h</button>
+          <button class="rain-chip" data-rail="3">5-7h</button>
+          <button class="rain-chip" data-rail="4">7h以上</button>
+        </div>
+        <div id="rankList"></div>
+        <div id="rankMore" class="rank-more hidden"><button class="mini-btn">显示全部</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2 id="detailTitle">📋 城市详情</h2></div>
+      <div id="detail"></div>
+    </div>
+  </section>
+
+  <footer id="footSources" class="foot">数据来源：和风天气 / Open-Meteo / 高德开放平台 / 大麦演出（本地快照） ｜ 本应用仅本地运行，数据不出本机</footer>
+</main>
+
+<!-- ============ 设置弹窗 ============ -->
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-box card">
+    <h2>⚙ 数据源设置</h2>
+    <p class="muted">Key 只保存在本机浏览器（localStorage），不会上传到任何服务器。未填写 Key 时，应用自动使用 Open-Meteo 免费数据与内置精选攻略运行。</p>
+
+    <div class="field">
+      <label>和风天气 API Host（免费，必填）— 你的专属地址，控制台→设置 里查看</label>
+      <div class="key-row">
+        <input id="qwHost" type="text" placeholder="如 abc1234.re.qweatherapi.com">
+      </div>
+      <div class="test-msg" id="testMsgHost"></div>
+    </div>
+
+    <div class="field">
+      <label>和风天气 API Key（免费）— 创建「API KEY 凭据」后生成</label>
+      <div class="key-row">
+        <input id="qwKey" type="password" placeholder="粘贴 QWeather API Key">
+        <button class="btn-ghost" data-test="qweather">测试</button>
+      </div>
+      <div class="test-msg" id="testMsgQw"></div>
+    </div>
+
+    <div class="field">
+      <label>高德开放平台 Key（免费）— 实时景点 POI</label>
+      <div class="key-row">
+        <input id="amapKey" type="password" placeholder="粘贴高德 Web 服务 Key">
+        <button class="btn-ghost" data-test="amap">测试</button>
+      </div>
+      <div class="test-msg" id="testMsgAmap"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="btnSaveConfig" class="btn-primary">保存</button>
+      <button id="btnCloseModal" class="btn-ghost">关闭</button>
+    </div>
+
+    <details class="guide">
+      <summary>📖 如何免费获取和风天气 API Host 和 Key</summary>
+      <ol>
+        <li>打开 <b>https://dev.qweather.com</b> 注册/登录。</li>
+        <li>先复制 <b>API Host</b>：进入「控制台」→「设置」，复制形如 <code>abc1234.re.qweatherapi.com</code> 的地址（每账号唯一），填到上方第一个框。</li>
+        <li>再创建凭据：「控制台」→「项目管理」→「创建项目」→ 进入项目 →「添加凭据」→ 认证方式选 <b>「API KEY 凭据」</b> → 保存。</li>
+        <li>在凭据列表复制生成的 <b>API KEY</b>（一串字符），填到上方第二个框。</li>
+        <li>点「测试」，显示"连接成功"即可。</li>
+      </ol>
+    </details>
+    <details class="guide">
+      <summary>📖 如何免费获取高德 Key</summary>
+      <ol>
+        <li>打开 <b>https://console.amap.com</b> 注册并完成实名认证（个人即可，免费）。</li>
+        <li>「应用管理」→「我的应用」→「创建新应用」→ 添加 Key，服务平台选择「<b>Web 服务</b>」。</li>
+        <li>复制生成的 Key 粘贴到上方并「测试」。</li>
+        <li>未配置时，攻略将使用内置精选景点数据。</li>
+      </ol>
+    </details>
+    <details class="guide" id="concertGuide">
+      <summary>🎤 演唱会提醒数据怎么更新（不需要 API Key）</summary>
+      <p class="muted">此功能仅在电脑端本地版启用：选中城市或开始分析时会自动刷新（6 小时内不重复请求大麦）。手机静态版没有本地脚本，直接不显示演唱会提醒。也可以手动运行
+        <code>D:\anaconda\python.exe scripts\refresh_concerts.py</code> 刷新。默认只保留一线明星，跑完刷新页面即可看到标注。</p>
+    </details>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="echarts.min.js"></script>
+<script src="vendor/fuse.min.js"></script>
+<script src="vendor/lucide.min.js"></script>
+<script src="lib.js"></script>
+<script src="app.js"></script>
+<script src="browse.js"></script>
+<script src="integration.js"></script>
+<script>
+/* PWA：注册 Service Worker。
+   注意 controllerchange 的处理：首次安装时 SW 立刻接管，此时不能刷新页面，
+   否则用户刚好在操作（比如点了「开始分析」）会被整页刷新打断。只有原本就
+   有 SW 在管、后来换成新版本时，才刷新一次以用上新资源。 */
+if ('serviceWorker' in navigator) {
+  var hadController = !!navigator.serviceWorker.controller;
+  var reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadController) { hadController = true; return; }
+    if (!reloaded) { reloaded = true; window.location.reload(); }
+  });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
