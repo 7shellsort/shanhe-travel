@@ -1,0 +1,537 @@
+/*!
+ * 山河食帖 · 集成层样式 (integration.css)
+ * ------------------------------------------------------------------
+ * 职责：
+ *   1. 暖纸 / 墨绿 / 朱砂 主题令牌：覆盖 tour-weather 底座（style.css）的蓝色默认值，
+ *      让「按天气选城」规划器与「逛攻略」浏览模块处在同一套视觉语言里。
+ *   2. 顶栏 .app-header：品牌字标（assets/logo-reverse.svg）+ 双 Tab + 设置按钮。
+ *   3. 视图可见性：#browseView / #plannerView 的切换与 .hidden 兼容。
+ *   4. 规划器、设置弹窗、toast 的配色细化。
+ * 约束：只写 .app-* / #plannerView / #settingsModal / #toast 及底座令牌；
+ *       绝不覆盖 browse.css 的 .sh-* 类与 #browseView 内部样式。
+ * 加载顺序：style.css → browse.css → integration.css（本文件最后加载）。
+ */
+
+/* ======================================================================
+ * 1. 主题令牌（覆盖 style.css 的 :root）
+ * ==================================================================== */
+:root {
+  /* —— 底座令牌：暖纸 / 墨绿 / 朱砂 —— */
+  --bg: #f4eddd;
+  --card: #fffdf8;
+  --ink: #1f2d27;
+  --muted: #6e7d74;
+  --line: #e4dbc7;
+  --brand: #1e4d3e;
+  --brand-2: #2c6a56;
+  --good: #2e7d5b;
+  --warn: #b9822c;
+  --bad: #c2402a;
+  --est: #c2402a;
+  --radius: 16px;
+  --shadow: 0 10px 28px rgba(30, 77, 62, .08), 0 2px 6px rgba(30, 77, 62, .05);
+
+  /* —— 品牌辅助色（与 assets/README.md 色板一致） —— */
+  --app-ink-deep: #16332b;
+  --app-ink-green: #1b3a31;
+  --app-jade: #275346;
+  --app-paper: #fbf4e4;
+  --app-paper-hi: #fcf8ef;
+  --app-cinnabar: #c4442c;
+  --app-cinnabar-lo: #a83522;
+  --app-cinnabar-hi: #d2553b;
+  --app-gold: #c89b5a;
+  --app-gold-bright: #f6d18a;
+  --app-bronze: #8a6533;
+  --app-header-h: 64px;
+}
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 100% -8%, rgba(44, 106, 86, .07), transparent 62%),
+    radial-gradient(900px 460px at 0% 0%, rgba(200, 155, 90, .10), transparent 60%);
+  color: var(--ink);
+}
+
+/* 焦点可见性：顶栏与规划器统一用暖金描边 */
+.app-header :focus-visible,
+#plannerView :focus-visible,
+#settingsModal :focus-visible {
+  outline: 2px solid var(--app-gold, #c89b5a);
+  outline-offset: 2px;
+}
+
+/* ======================================================================
+ * 2. 顶栏：品牌 + 双 Tab + 设置
+ * ==================================================================== */
+header.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 80;                 /* 高于规划器地图浮层(60)；低于设置弹窗(100)、toast(200)、攻略抽屉(1200) */
+  display: block;
+  padding: 0;
+  margin: 0;
+  background:
+    radial-gradient(680px 120px at 12% -40%, rgba(246, 209, 138, .16), transparent 70%),
+    linear-gradient(180deg, #1c3f34 0%, #16332b 100%);
+  color: var(--app-paper);
+  border-bottom: 1px solid rgba(200, 155, 90, .42);
+  box-shadow: 0 6px 22px rgba(14, 38, 30, .22);
+}
+
+.app-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 1360px;
+  min-height: var(--app-header-h);
+  margin: 0 auto;
+  padding: 8px 24px;
+}
+
+/* —— 品牌字标 —— */
+.app-brand {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 2px 0;
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.app-brand img {
+  display: block;
+  height: 44px;
+  width: auto;                 /* 674:160 固有比例，44 → 约 185px 宽 */
+  max-width: none;
+}
+.app-brand:hover img { filter: brightness(1.06); }
+
+/* —— 双 Tab：墨绿玻璃槽 + 纸色激活片 —— */
+.app-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 auto;
+  margin: 0 auto;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(251, 244, 228, .07);
+  border: 1px solid rgba(216, 183, 124, .30);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .22), 0 1px 0 rgba(255, 255, 255, .04);
+}
+
+.app-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #e3d6b9;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.app-tab-ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: block;
+}
+.app-tab:hover {
+  color: #fff7e6;
+  background: rgba(251, 244, 228, .10);
+}
+.app-tab:active { transform: translateY(1px); }
+.app-tab.is-active,
+.app-tab[aria-selected="true"] {
+  color: var(--app-ink-deep);
+  background: linear-gradient(180deg, #fffaf0 0%, #f4e9d2 100%);
+  box-shadow: 0 2px 8px rgba(8, 26, 20, .30), inset 0 0 0 1px rgba(255, 255, 255, .5);
+  cursor: default;
+}
+.app-tab.is-active .app-tab-ico,
+.app-tab[aria-selected="true"] .app-tab-ico { color: var(--app-cinnabar); }
+.app-tab.is-active:hover,
+.app-tab[aria-selected="true"]:hover { background: linear-gradient(180deg, #fffaf0 0%, #f4e9d2 100%); }
+
+/* —— 右侧：数据源徽标 + 设置 —— */
+.app-header .head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.app-header .mode-badge {
+  background: rgba(246, 209, 138, .10);
+  border: 1px solid rgba(216, 183, 124, .38);
+  color: #ecd9ae;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.app-header .mode-badge:empty { display: none; }
+
+header.app-header #btnSettings {
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid rgba(216, 183, 124, .44);
+  border-radius: 999px;
+  background: rgba(251, 244, 228, .06);
+  color: var(--app-paper);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+header.app-header #btnSettings:hover {
+  background: rgba(251, 244, 228, .14);
+  border-color: rgba(246, 209, 138, .72);
+  color: #fffaf0;
+  transform: translateY(-1px);
+}
+header.app-header #btnSettings:active { transform: translateY(0); }
+
+/* ======================================================================
+ * 3. 视图可见性与 .hidden 兼容
+ * ==================================================================== */
+#browseView { display: block; width: 100%; }
+main#plannerView {
+  display: block;
+  max-width: 1280px;
+  margin: 22px auto 0;
+  padding: 0 18px 8px;
+}
+
+/* 无论加载顺序如何，带 .hidden 的视图一律隐藏（与 style.css 的 .hidden 同义，这里提高特异性兜底） */
+#browseView.hidden,
+main#plannerView.hidden,
+#plannerView.hidden,
+#browseView[hidden],
+#plannerView[hidden] {
+  display: none !important;
+}
+
+/* 攻略模块万一加载失败时的兜底面板（由 integration.js 注入） */
+.app-fallback {
+  max-width: 720px;
+  margin: 48px auto;
+  padding: 32px 28px;
+  text-align: center;
+  background: var(--app-paper-hi);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--app-cinnabar);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.app-fallback h2 { margin: 0 0 8px; font-size: 20px; color: var(--app-ink-green); }
+.app-fallback p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.app-fallback button {
+  padding: 9px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--app-cinnabar);
+  color: #fff8ee;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.app-fallback button:hover { background: var(--app-cinnabar-lo); }
+
+/* ======================================================================
+ * 4. 规划器（按天气选城）：暖纸 / 墨绿 / 朱砂 主题覆盖
+ *    仅覆盖颜色与质感，不改布局、不改任何 ID / 行为。
+ * ==================================================================== */
+#plannerView .card {
+  background: var(--card);
+  border-color: var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+#plannerView .card-head h2 { color: var(--app-ink-green); }
+
+/* 表单控件 */
+#plannerView input[type="text"],
+#plannerView input[type="password"],
+#plannerView input[type="date"],
+#plannerView input[type="number"],
+#plannerView select,
+#settingsModal input[type="text"],
+#settingsModal input[type="password"] {
+  background: #fffdf8;
+  border-color: var(--line);
+  color: var(--ink);
+}
+#plannerView input:focus,
+#plannerView select:focus,
+#settingsModal input:focus {
+  border-color: var(--brand-2);
+  box-shadow: 0 0 0 3px rgba(30, 77, 62, .14);
+}
+#plannerView input:disabled,
+#plannerView select:disabled {
+  background: #f2ecdf;
+  color: #9aa198;
+}
+#plannerView .field label { color: #5f6f66; }
+#plannerView .field .val { color: var(--app-cinnabar); }
+#plannerView .hint { color: var(--muted); }
+
+/* 按钮 */
+#plannerView .btn-primary,
+#settingsModal .btn-primary {
+  background: linear-gradient(90deg, #b33a24 0%, var(--app-cinnabar) 100%);
+  color: #fff8ee;
+  box-shadow: 0 6px 16px rgba(179, 58, 36, .28);
+}
+#plannerView .btn-ghost,
+#settingsModal .btn-ghost {
+  background: #f6efdf;
+  color: var(--ink);
+  border: 1px solid #ddd2bb;
+}
+#plannerView .btn-ghost:hover,
+#settingsModal .btn-ghost:hover {
+  background: #f1e8d4;
+  border-color: #cfc1a4;
+}
+#plannerView .mini-btn {
+  background: #fffdf8;
+  border-color: var(--line);
+  color: var(--ink);
+}
+#plannerView .mini-btn:hover {
+  border-color: var(--brand-2);
+  color: var(--brand);
+}
+
+/* 已选城市 chip / 下拉 */
+#plannerView .chip {
+  background: #e7f0ea;
+  color: #1a4a3a;
+  border: 1px solid #c2d7cb;
+}
+#plannerView .chip .x { background: #cfe0d6; color: #1a4a3a; }
+#plannerView .chip .x:hover { background: #ffd9d0; color: var(--app-cinnabar-lo); }
+#plannerView .city-drop { background: #fffdf8; border-color: var(--line); }
+#plannerView .city-drop .cd-item:hover { background: #f3efe2; }
+#plannerView .city-drop .cd-item.active,
+#plannerView .city-drop .cd-item.on { background: #e7f0ea; }
+
+/* 提示条 / 建议条 */
+#plannerView .key-tip {
+  background: #fff8e8;
+  border-color: #ecd9b4;
+  border-left-color: var(--app-gold);
+}
+#plannerView .key-tip b { color: #7a4a12; }
+#plannerView .suggest-bar { background: #fff8e8; border-color: #e3c58e; }
+#plannerView .sug-title { color: #8a5316; }
+#plannerView .sug-chip { background: #fffdf8; border-color: #e3c58e; color: #7a4a12; }
+#plannerView .sug-chip:hover { background: #f8ecd2; }
+#plannerView .sug-chip b { color: var(--app-cinnabar); }
+
+/* 省份示意 */
+#plannerView .prov-chip { background: #fffdf8; color: #4a5a52; border-color: var(--line); }
+#plannerView .prov-chip:hover { border-color: var(--brand-2); color: var(--brand); }
+#plannerView .prov-chip.on { background: #e7f0ea; border-color: #9fc0ae; color: #1a4a3a; font-weight: 600; }
+#plannerView .prov-only-btn.on { background: #e7f0ea; border-color: #9fc0ae; color: #1a4a3a; font-weight: 600; }
+#plannerView .prov-tag { color: #1a4a3a; background: #e7f0ea; border-color: #c2d7cb; }
+#plannerView .prov-summary { color: #4c5c54; }
+#plannerView .prov-summary b { color: var(--app-ink-green); }
+
+/* 每月推荐 */
+#plannerView .monthly-card { border-left-color: var(--app-cinnabar); }
+#plannerView .monthly-item { background: #fbf8ef; border-color: var(--line); }
+#plannerView .monthly-item:hover { border-color: #d8b77c; background: #fdf6e6; }
+#plannerView .monthly-item.selected { border-color: #9fc0ae; background: #eef4ec; }
+#plannerView .mi-tag { color: #2c5a49; background: #e7f0ea; }
+#plannerView .mi-selected { color: #1f6b4f; }
+#plannerView .mi-reason { color: #52625a; }
+
+/* 排行 */
+#plannerView .sort-toggle { background: #efe7d5; }
+#plannerView .sort-btn { color: #5d6b63; }
+#plannerView .sort-btn.active { background: #fffdf8; color: var(--brand); }
+#plannerView .rain-filter .rain-label { color: var(--muted); }
+#plannerView .rain-chip { background: #fffdf8; color: #4a5a52; border-color: var(--line); }
+#plannerView .rain-chip:hover { border-color: #b9cdc0; color: var(--brand); }
+#plannerView .rain-chip.active { background: #e7f0ea; border-color: #9fc0ae; color: #1a4a3a; font-weight: 600; }
+#plannerView .rank-item:hover { background: #faf6ec; }
+#plannerView .rank-item.active { background: #eef4ec; }
+#plannerView .rank-bar { background: #eee7d8; }
+#plannerView .rank-group-title { color: #33473e; border-top-color: var(--line); }
+#plannerView .rank-more .mini-btn { border-color: var(--brand); color: var(--brand); background: #f3f6ef; }
+#plannerView .rank-more .mini-btn:hover { background: #e7f0ea; }
+#plannerView .rank-note { background: #fff8e8; border-color: #e3c58e; color: #7a4a12; }
+#plannerView .rank-empty { color: var(--muted); }
+
+/* 详情 / 攻略 */
+#plannerView .tag { background: #e7f0ea; color: #2c5a49; }
+#plannerView .badge-qweather { background: var(--brand); }
+#plannerView .badge-openmeteo { background: #5b6f78; }
+#plannerView .badge-climate { background: #b9822c; }
+#plannerView .stat { background: #fbf8ef; border-color: var(--line); }
+#plannerView .stat .v.est { color: var(--est); }
+#plannerView .section-title { color: var(--app-ink-green); }
+#plannerView .guide-box { background: #fbf8ef; border-color: var(--line); }
+#plannerView .poi-item { background: #fbf8ef; border-color: var(--line); }
+#plannerView .food-chip { background: #fdeee6; color: #a83522; }
+#plannerView .idx-chip { background: #f6f2e7; border-color: var(--line); }
+#plannerView .idx-chip b { color: var(--muted); }
+
+/* 灵活日期窗口面板 */
+#plannerView .window-panel { background: #eef4ec; border-color: #c2d7cb; }
+#plannerView .window-title { color: var(--brand); }
+#plannerView .window-hint { color: #53635a; }
+#plannerView .window-btn { background: #fffdf8; border-color: #c2d7cb; color: #2c5a49; }
+#plannerView .window-btn:hover { border-color: var(--brand); color: var(--brand); }
+#plannerView .window-btn.active { background: var(--brand); border-color: var(--brand); color: #fff8ee; }
+
+/* 逐日天气表 */
+#plannerView .day-table th,
+#plannerView .day-table td { border-bottom-color: #efe8d8; }
+#plannerView .day-table th { background: #faf6ec; color: #5d6b63; }
+#plannerView .day-table tr.est td { background: #fff8f0; }
+#plannerView .day-wrap { border-color: var(--line); }
+
+/* 提醒条 / 温差与演唱会面板 */
+#plannerView .alert-bar { background: #fff8e8; border-color: #e9d3a6; }
+#plannerView .alert-title { color: #7a4a12; }
+#plannerView .alert-sub { color: #9a6420; }
+#plannerView .alert-chip { background: #fffdf8; border-color: #e3c58e; color: #6f4410; }
+#plannerView .alert-chip:hover { background: #f8ecd2; }
+#plannerView .swing-panel { background: #faf6ec; border-color: var(--line); }
+#plannerView .swing-title { color: var(--app-ink-green); }
+#plannerView .swing-list { color: #3d4c44; }
+#plannerView .swing-advice { color: #4c5c54; }
+#plannerView .concert-panel { background: #fff3e8; border-color: #f0c9a3; }
+#plannerView .concert-name { color: #8f3a14; }
+#plannerView .concert-meta { color: #7a3a18; }
+#plannerView .concert-link { color: var(--app-cinnabar-lo); }
+#plannerView .concert-tip { color: #7a3a18; }
+#plannerView .concert-updated { color: var(--muted); }
+
+#plannerView .foot { color: #7c877e; }
+
+/* 旧版「天气/旅行攻略」分区里的淡蓝底一并收暖 */
+#plannerView .mini-btn { border-radius: 8px; }
+
+/* ======================================================================
+ * 5. 设置弹窗 / toast / 其他浮层
+ * ==================================================================== */
+#settingsModal { background: rgba(12, 30, 25, .54); }
+#settingsModal .modal-box.card {
+  background: var(--card);
+  border-color: var(--line);
+  border-left: 4px solid var(--app-cinnabar);
+  box-shadow: 0 26px 64px rgba(10, 28, 22, .32);
+}
+#settingsModal .modal-box h2 { color: var(--app-ink-green); }
+#settingsModal .guide { background: #faf6ec; border-color: var(--line); }
+#settingsModal .guide summary { color: var(--brand); }
+#settingsModal .guide code { background: #f1e8d4; border-radius: 4px; padding: 0 4px; }
+#settingsModal .test-msg.ok { color: var(--good); }
+#settingsModal .test-msg.err { color: var(--bad); }
+
+#toast {
+  background: var(--app-ink-deep);
+  color: #fbf4e4;
+  border: 1px solid rgba(200, 155, 90, .42);
+  box-shadow: 0 10px 26px rgba(10, 28, 22, .34);
+}
+
+/* ======================================================================
+ * 6. 响应式：顶栏两行布局（品牌 + 设置 / 双 Tab 通栏）
+ * ==================================================================== */
+@media (max-width: 900px) {
+  .app-header-inner { gap: 12px; padding: 8px 18px; }
+  .app-tab { padding: 8px 16px; }
+}
+
+@media (max-width: 760px) {
+  .app-header-inner {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    min-height: 0;
+    padding: 7px 12px 8px;
+  }
+  .app-brand { order: 1; }
+  .app-brand img { height: 30px; }          /* 30 → 约 126px 宽，字标仍清晰 */
+  .app-header .head-right { order: 2; gap: 7px; }
+  .app-header .mode-badge { font-size: 11px; padding: 3px 8px; }
+  header.app-header #btnSettings { padding: 6px 11px; font-size: 12.5px; }
+
+  .app-tabs {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    margin: 0;
+    padding: 3px;
+    gap: 3px;
+  }
+  .app-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 7px 8px;
+    gap: 6px;
+    font-size: 13px;
+    letter-spacing: .02em;
+  }
+  .app-tab-ico { width: 15px; height: 15px; }
+
+  main#plannerView { margin: 12px auto 0; padding: 0 10px 6px; }
+}
+
+@media (max-width: 380px) {
+  .app-header-inner { padding: 6px 10px 7px; gap: 5px 8px; }
+  .app-brand img { height: 26px; }
+  .app-header .mode-badge { font-size: 10.5px; padding: 2px 7px; max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+  header.app-header #btnSettings { padding: 5px 10px; font-size: 12px; }
+  .app-tab { font-size: 12.5px; padding: 7px 6px; }
+}
+
+/* 横屏矮屏：压缩顶栏高度，避免粘性顶栏占掉过多视口 */
+@media (max-height: 480px) and (orientation: landscape) {
+  .app-header-inner { min-height: 0; padding: 5px 16px; flex-wrap: nowrap; }
+  .app-brand img { height: 30px; }
+  .app-tabs { order: 0; flex: 0 1 auto; width: auto; margin: 0 auto; }
+  .app-tab { flex: 0 0 auto; padding: 6px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-tab,
+  header.app-header #btnSettings,
+  .app-brand img { transition: none; }
+  .app-tab:active,
+  header.app-header #btnSettings:hover,
+  header.app-header #btnSettings:active { transform: none; }
+}
+
+@media print {
+  header.app-header { position: static; box-shadow: none; }
+  .app-tabs, header.app-header #btnSettings { display: none !important; }
+}
