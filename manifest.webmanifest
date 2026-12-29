@@ -1,0 +1,18 @@
+{
+  "name": "山河食帖 · 全国游玩攻略与天气选城",
+  "short_name": "山河食帖",
+  "description": "一方水土，一味人间。逛全国 31 个省级行政区、337 个城市/目的地的游玩攻略，看行程与美食、查实时天气、收藏与随机换城，或按天气选一座城出发。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f2e7",
+  "theme_color": "#16332b",
+  "lang": "zh-CN",
+  "categories": ["travel", "lifestyle", "weather"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
