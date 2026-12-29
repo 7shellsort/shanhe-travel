@@ -2,6 +2,8 @@
 
 > 一册能查天气的山河攻略：逛 31 省、翻 337 城，读行程与吃法，再按天气挑一座城出发。
 
+**在线访问（GitHub Pages）：** <https://7shellsort.github.io/shanhe-travel/>　·　**GitHub 仓库：** <https://github.com/7shellsort/shanhe-travel>
+
 「山河食帖」是一个纯前端、零构建的中文旅行攻略网页。它站在开源项目 [tour-weather（旅游天气助手）](https://github.com/Yuxiang-Fan/tour-weather) 的底座上二次创作：保留「按天气选城」的完整规划器，并新增「逛攻略」的浏览体验——按大区逛省市、按主题找城市、模糊搜索、看亮点与必吃、读逐日行程、收藏心愿城、随机换一座城。
 
 没有后端、没有账号、没有埋点；不需要安装 Python、Node.js 或任何第三方依赖。Windows 上双击 `start.bat`，浏览器会自动打开 `http://127.0.0.1:8328/`。
