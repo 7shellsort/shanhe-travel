@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>手机扫码打开 · 山河食帖</title>
+<meta name="theme-color" content="#16332b">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<style>
+  :root { --paper:#fbf4e4; --ink:#1b3a31; --muted:#6f7d72; --line:#dfd2b8; --red:#c4442c; --gold:#c89b5a; --jade:#2f6f5e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    color: var(--ink);
+    background: #f6eedc url("assets/hero-pattern.svg") center bottom / cover no-repeat fixed;
+  }
+  .page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 28px 18px 64px; }
+  .card {
+    width: min(880px, 100%);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center;
+    background: rgba(255, 252, 244, .93);
+    border: 1px solid rgba(223, 210, 184, .95);
+    border-radius: 22px; padding: 34px 38px;
+    box-shadow: 0 22px 60px rgba(40, 45, 30, .14);
+    backdrop-filter: blur(6px);
+  }
+  .copy .logo { display: block; width: min(260px, 78%); height: auto; margin-bottom: 18px; }
+  .eyebrow { color: var(--red); font-size: 13px; font-weight: 700; letter-spacing: .18em; margin-bottom: 8px; }
+  h1 { font-family: "Noto Serif SC", "Songti SC", "SimSun", serif; font-size: clamp(28px, 4vw, 42px); line-height: 1.25; margin: 0 0 14px; letter-spacing: .04em; }
+  p { color: var(--muted); line-height: 1.85; margin: 0 0 12px; font-size: 14px; }
+  .steps { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .steps li { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; line-height: 1.65; }
+  .num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+  .qr-panel { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .qr-frame { background: #fffdf8; border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 10px 26px rgba(40, 45, 30, .08); }
+  #qr { width: 270px; height: 270px; display: flex; align-items: center; justify-content: center; }
+  #qr img, #qr canvas { display: block; max-width: 100%; height: auto !important; }
+  .url-box { width: 100%; max-width: 330px; display: flex; align-items: center; gap: 8px; background: #f4ecd9; border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 12px; }
+  .url-box code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: #254a3e; }
+  .copy-btn { flex: none; border: 0; border-radius: 9px; background: var(--ink); color: #fff; padding: 8px 12px; cursor: pointer; font-size: 12px; }
+  .copy-btn:hover { background: var(--jade); }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.7; max-width: 330px; }
+  .warn { margin-top: 16px; padding: 10px 12px; border-left: 3px solid var(--gold); background: #fbf1d8; border-radius: 8px; font-size: 12.5px; color: #6d542b; line-height: 1.75; }
+  .back { display: inline-block; margin-top: 18px; color: var(--jade); font-size: 13px; text-decoration: none; border-bottom: 1px dashed var(--jade); }
+  .back:hover { color: var(--red); border-color: var(--red); }
+  @media (max-width: 720px) {
+    body { background-size: auto 100%; }
+    .card { grid-template-columns: 1fr; padding: 26px 22px; gap: 22px; }
+    .copy { text-align: center; }
+    .copy .logo { margin: 0 auto 16px; }
+    .steps { text-align: left; max-width: 330px; margin-left: auto; margin-right: auto; }
+    #qr { width: 230px; height: 230px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <main class="card">
+    <section class="copy">
+      <img class="logo" src="assets/logo.svg" alt="山河食帖">
+      <div class="eyebrow">SHANHE SHIPU · 手机访问</div>
+      <h1>扫一扫，<br>把山河装进口袋。</h1>
+      <p>电脑上的「山河食帖」已经开好。手机连接同一个 Wi‑Fi 后，扫右侧二维码即可打开，也可以把链接复制到手机浏览器。</p>
+      <ol class="steps">
+        <li><span class="num">1</span><span>手机和电脑连接<strong>同一个 Wi‑Fi</strong>（不要用访客网络）。</span></li>
+        <li><span class="num">2</span><span>用手机相机或浏览器扫右侧二维码。</span></li>
+        <li><span class="num">3</span><span>首次打开若弹出 Windows 防火墙，请勾选<strong>专用网络</strong>并允许。</span></li>
+      </ol>
+      <div class="warn">这个地址只在同一局域网内有效，电脑关机或关闭黑色服务窗口后就会失效。想发给不在身边的人，请用 GitHub Pages / Cloudflare Pages 部署成公网链接。</div>
+      <a class="back" href="./">先在本机打开攻略 →</a>
+    </section>
+    <section class="qr-panel">
+      <div class="qr-frame"><div id="qr" aria-label="手机扫码访问二维码"></div></div>
+      <div class="url-box">
+        <code id="urlText">正在读取地址…</code>
+        <button class="copy-btn" id="copyBtn" type="button">复制</button>
+      </div>
+      <div class="hint" id="hint">手机扫码后即可浏览 31 省、337 城攻略。</div>
+    </section>
+  </main>
+</div>
+<script src="vendor/qrcode.min.js"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var url = params.get('url') || '';
+  var urlText = document.getElementById('urlText');
+  var hint = document.getElementById('hint');
+  var qrEl = document.getElementById('qr');
+  if (!url) {
+    url = location.origin + '/';
+    hint.textContent = '当前没有携带局域网地址。请用「手机扫码打开.bat」启动，或把本页地址栏中的 url 参数换成电脑的局域网地址。';
+  }
+  urlText.textContent = url;
+  try {
+    qrEl.innerHTML = '';
+    new QRCode(qrEl, {
+      text: url,
+      width: 270,
+      height: 270,
+      colorDark: '#16332b',
+      colorLight: '#fffdf8',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } catch (e) {
+    qrEl.textContent = '二维码生成失败，请直接复制下方链接。';
+  }
+  var btn = document.getElementById('copyBtn');
+  btn.addEventListener('click', function () {
+    var done = function () { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = '复制'; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  });
+})();
+</script>
+</body>
+</html>
