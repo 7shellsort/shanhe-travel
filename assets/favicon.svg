@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="sh-fav-title sh-fav-desc">
+  <title id="sh-fav-title">山河食帖</title>
+  <desc id="sh-fav-desc">朱砂圆角方印，印文为米白山形、白碗与暖金小日。</desc>
+  <defs>
+    <linearGradient id="sh-fav-ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D2553B"/><stop offset=".55" stop-color="#C4442C"/><stop offset="1" stop-color="#A83522"/>
+    </linearGradient>
+  </defs>
+  <!-- 朱砂印底 -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#sh-fav-ink)"/>
+  <!-- 暖阳 -->
+  <circle cx="48.5" cy="13.2" r="3.3" fill="#F6D18A"/>
+  <!-- 三峰 -->
+  <path d="M10.5 35 L19 22 L24.5 28 L33.5 12 L43 26.5 L47 21.5 L53.5 35 Z" fill="#FBF4E4" stroke="#FBF4E4" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- 一碗山河 -->
+  <path d="M10 43.5 H54 C52 51.5 45 57 32 57 C19 57 12 51.5 10 43.5 Z" fill="#FBF4E4"/>
+</svg>
