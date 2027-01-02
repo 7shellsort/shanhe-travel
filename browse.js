@@ -786,7 +786,10 @@
           '<div class="sh-stats" id="shStats"></div>' +
         '</div>' +
       '</section>' +
-      '<div class="sh-catbar"><div class="sh-wrap"><div class="sh-chips" id="shChips" role="group" aria-label="按主题筛选城市"></div></div></div>' +
+      '<div class="sh-catbar"><div class="sh-wrap">' +
+        '<div class="sh-tagbar-head"><span class="sh-tagbar-kicker">' + ic('compass') + '<span>按标签找城</span></span><span class="sh-tagbar-sub">点一个标签，换一批目的地</span></div>' +
+        '<div class="sh-chips" id="shChips" role="group" aria-label="按标签筛选城市"></div>' +
+      '</div></div>' +
       '<div class="sh-wrap"><div class="sh-stage" id="shStage"></div></div>' +
       '<div class="sh-wrap"><div class="sh-foot-note"><span>山河食帖 · 31 省 337 城游玩攻略</span><span>攻略与行程为编辑整理，仅供参考；实时天气数据来自 Open-Meteo</span></div></div>' +
       '<div class="sh-drawer-root" id="shDrawerRoot" hidden>' +
@@ -909,6 +912,19 @@
     return html + '</section>';
   }
 
+  /* 首页默认按标签切换；省份浏览收进底部折叠入口，需要时再展开 */
+  function provinceFoldHtml() {
+    return '' +
+    '<details class="sh-prov-fold">' +
+      '<summary class="sh-prov-fold-summary">' +
+        '<span class="sh-prov-fold-ico" aria-hidden="true">' + ic('map-pin') + '</span>' +
+        '<span class="sh-prov-fold-txt"><b>按省份找城市</b><em>' + provinces.length + ' 个省级行政区 · 七大分区，点开慢慢挑</em></span>' +
+        '<span class="sh-prov-fold-arrow" aria-hidden="true">' + ic('chevron-right') + '</span>' +
+      '</summary>' +
+      '<div class="sh-prov-fold-body">' + provincesHtml() + '</div>' +
+    '</details>';
+  }
+
   function moreHtml(total, shown) {
     if (total <= shown) return '';
     return '<div class="sh-more-wrap"><button type="button" class="sh-more" data-action="more">' + ic('chevron-right', 'sh-more-ico') + '<span>展开更多目的地</span><em>还有 ' + (total - shown) + ' 城</em></button></div>';
@@ -987,7 +1003,7 @@
       return citySectionHtml(title, sub, list, { extraClass: 'sh-cat-sec sh-cat-' + state.category });
     }
     var all = cities.slice().sort(byTourism);
-    return provincesHtml() + citySectionHtml('全部目的地', '共 ' + cities.length + ' 个城市与目的地 · 按旅游分从高到低', all, { extraClass: 'sh-cat-sec sh-all-cities' });
+    return citySectionHtml('全部目的地', '共 ' + cities.length + ' 个城市与目的地 · 按旅游分从高到低', all, { extraClass: 'sh-cat-sec sh-all-cities' }) + provinceFoldHtml();
   }
 
   function emptyCategoryHtml(label) {
