@@ -1,8 +1,8 @@
 # 山河食帖 · UI 端到端验收报告（tests/ui-test.mjs）
 
-- 生成时间（UTC）：2026-12-28T14:50:49.192Z；耗时 7.8s
+- 生成时间（UTC）：2027-01-02T02:08:57.317Z；耗时 7.8s
 - 运行引擎：**jsdom unknown（DOM 级仿真 · 降级模式）**
-- 被测目录：`shanhe-travel/`（只读，未修改产品代码）；静态服务：`http://127.0.0.1:51451/`
+- 被测目录：`shanhe-travel/`（只读，未修改产品代码）；静态服务：`http://127.0.0.1:51824/`
 - 结论：⚠ **部分通过**（DOM 级功能 19 项 PASS；5 项真实浏览器渲染/布局检查 BLOCKED，未验证）
 
 > ⚠️ **本次没有跑在真实浏览器里。** 真实 Chrome headless 在本机运行环境无法启动（见下节诊断），脚本自动降级为 jsdom 31 的 DOM 级仿真：页面脚本、资源、事件、localStorage 都是真的，但 **没有排版/绘制引擎，也没有截图**。
@@ -35,7 +35,7 @@
 
 ## 4. 真实 Open-Meteo 探测（Node 直连，信息项）
 
-- ✅ HTTP 200，1065ms，杭州：杭州 当前 2.3°C（体感 -0.5°C，weather_code 0），未来 4 天最高/最低 15.4/-1.5°C。
+- ✅ HTTP 200，1047ms，杭州：杭州 当前 3.5°C（体感 0°C，weather_code 0），未来 4 天最高/最低 10.5/-2.7°C。
 - 说明：页面内天气渲染默认用契约桩（12.3°C/晴/4 日预报）验证 UI 契约；jsdom 降级模式下无法验证真实浏览器对 Open-Meteo 的 CORS/请求头行为。
 
 ## 5. 验收项结果（任务书逐条）
@@ -62,7 +62,7 @@
 | 抽屉在吸顶顶栏之上的层级 | ⛔ BLOCKED（未验证） | 静态 CSS：header.app-header z-index=80（sticky），.sh-drawer-root z-index=1200（fixed），.sh-app isolation=false。真实命中测试见 D2。 |
 | 移动端两行顶栏高度与横向溢出 | ⛔ BLOCKED（未验证） | 静态 CSS：@media(max-width:760px) flex-wrap:wrap + tabs 通栏；@media(max-width:640px) 抽屉底部弹层 max-height:92dvh。真实测量见 D3/D4。 |
 | 规划器暖纸主题观感 | ⛔ BLOCKED（未验证） | 仅能通过真实渲染截图人工确认（jsdom 不渲染颜色/字体/阴影）。 |
-| 真实 Open-Meteo 响应 | ✅ PASS | Node 直连 HTTP 200，1065ms，杭州 当前 2.3°C（体感 -0.5°C，weather_code 0），未来 4 天最高/最低 15.4/-1.5°C；页面内渲染见 B7（契约桩）。 |
+| 真实 Open-Meteo 响应 | ✅ PASS | Node 直连 HTTP 200，1047ms，杭州 当前 3.5°C（体感 0°C，weather_code 0），未来 4 天最高/最低 10.5/-2.7°C；页面内渲染见 B7（契约桩）。 |
 
 ## 7. 全部检查明细
 
@@ -72,7 +72,7 @@
 | A2 | 首屏加载无 JS 错误 / console.error | ✅ PASS | 加载完成时：window error/unhandledrejection=0，console.error=0，console.warn=0，jsdomError=0 |
 | A3 | 初始视图为「逛攻略」：双容器/双 Tab/地址栏同步 | ✅ PASS | getView=browse；hash=#browse；#browseView display=block/aria-hidden=false；#plannerView hidden=true/display=none/aria-hidden=true；tabBrowse aria-selected=true/tabindex=0；tabPlanner aria-selected=false/tabindex=-1 |
 | A4 | 顶栏：品牌字标 + 双 Tab + 设置 + 模式徽标 | ✅ PASS | #appHeader <header> position=sticky top=0px z-index=80；品牌 <img src="assets/logo-reverse.svg" alt="山河食帖">；Tab=[逛攻略(role=tab,svg) \| 按天气选城(role=tab,svg)]；设置按钮「⚙ 设置」；#modeBadge「预览模式」 |
-| A5 | 高星组件生效：Lucide 图标替换 / Fuse 可用 | ✅ PASS | #browseView 内 <i data-lucide> 残留 0 个，已替换为 <svg class="sh-ico"> 108 个；window.Fuse=function；BrowseApp 就绪=true |
+| A5 | 高星组件生效：Lucide 图标替换 / Fuse 可用 | ✅ PASS | #browseView 内 <i data-lucide> 残留 0 个，已替换为 <svg class="sh-ico"> 111 个；window.Fuse=function；BrowseApp 就绪=true |
 | B1 | 数据规模：31 省 / 337 城 / 7 大分区 | ✅ PASS | #shStats：31 省级行政区 · 337 城市目的地 · 7 大地理分区 · 14 种旅行灵感；getState: cityCount=337, provinceCount=31 |
 | B2 | 31 张省卡 · 7 大分区（5/3/7/3/3/5/5）· 合计 337 城 | ✅ PASS | 31 张 .sh-prov-card，7 个 .sh-region：华北 5 / 东北 3 / 华东 7 / 华中 3 / 华南 3 / 西南 5 / 西北 5；各省副标题「分区 · N 城」全部与数据一致，合计 337 城；标题栏「31 个省级行政区」 |
 | B3 | 城市网格首屏 18 卡（字段完整）+ 展开更多 + 品牌回首页 | ✅ PASS | 首屏 18 张 .sh-city-card（字段：名称/简介/tags/建议天数/旅游分/收藏心形 全部完整）；首卡「北京」旅游分 98；区计数「共 337 城 · 已显示 18」；「展开更多」→ 42 张（18+24）；点击品牌字标 → goHome 回到 18 张（limit 重置） |
@@ -81,7 +81,7 @@
 | B6 | 点击省份卡片进入省内城市（浙江省 11 城）并可返回 | ✅ PASS | 点击「浙江省」→ .sh-prov-view 标题「浙江省」，pills=[最佳时节：3-5月、9-11月 \| 收录 11 个目的地]，城市卡 11 张（杭州、绍兴、丽水、台州、嘉兴、温州、湖州、舟山、衢州、金华、宁波）全部带「浙 · 浙江」；首页 31 省卡隐藏；点「返回全部省份」→ 恢复 31 省卡 |
 | B7 | 点击城市打开详情抽屉：亮点/必吃/逐日行程/贴士/天气区 | ✅ PASS | 点击杭州卡→抽屉 is-open，title=「杭州」，role=dialog aria-modal=true，面包屑「浙江 · 华东」；区块：亮点打卡5 处推荐 / 必吃风味食帖编辑笔记 / 逐日行程精选 3 日路线 / 实用贴士编辑贴士；亮点 5（含西湖）、美食笔记 4 条（西湖醋鱼、龙井虾仁、东坡肉、片儿川）、行程 3 天（4项/3项/3项）、贴士 3 条；天气区 .sh-wx-ok：12°C 晴 · 体感 11°C（Open-Meteo 契约桩 12.3°C/晴），4 日预报：今天13° / 3°晴 \| … |
 | B8 | 收藏杭州 → localStorage → 刷新（新文档）后仍在，收藏视图可见 | ✅ PASS | 点击抽屉「收藏」→ localStorage shanheFavoritesV1=["hangzhou"]；按钮 aria-pressed=true、文案「已收藏」、卡片心形同步 .is-on；toast「已收藏「杭州」，收进你的食帖」。新建 JSDOM 文档并预置同一 localStorage 快照（等价刷新）后：getState().favorites=["hangzhou"]，收藏 chip 计数=1，localStorage=["hangzhou"]；点收藏分类→「我的收藏」共 1 城 · 已显示 1，卡… |
-| B9 | 随机换城：两次结果不同；关闭按钮 / 遮罩点击 / Esc 均可关闭 | ✅ PASS | 点击「换一座城」→ 抽屉打开「宿迁」(p321300)；关闭按钮 → 抽屉 hidden、sh-modal-open 移除、detailCityId=null；再次随机 →「徐州」(p320300)，与上次不同；点击遮罩 → 关闭；第三次 →「忻州」，Esc → 关闭 |
+| B9 | 随机换城：两次结果不同；关闭按钮 / 遮罩点击 / Esc 均可关闭 | ✅ PASS | 点击「换一座城」→ 抽屉打开「常德」(p430700)；关闭按钮 → 抽屉 hidden、sh-modal-open 移除、detailCityId=null；再次随机 →「德宏」(p533100)，与上次不同；点击遮罩 → 关闭；第三次 →「滁州」，Esc → 关闭 |
 | B10 | 附加：复制行程（剪贴板/降级 toast）（附加） | ✅ PASS | 点击「复制行程」→ toast「已复制「杭州」行程，去粘贴到备忘录吧」；剪贴板 mock 收到 845 字符，含【山河食帖】杭州 / ◆ 亮点打卡 / ◆ 逐日行程 / ◆ 实用贴士 |
 | C1 | 点击「按天气选城」Tab：切到原规划器，双 Tab/容器/地址栏同步 | ✅ PASS | 点击 #tabPlanner → getView=planner，hash=#planner；#plannerView hidden=false/display=block/aria-hidden=false；#browseView hidden=true/display=none；tabPlanner aria-selected=true/tabindex=0，tabBrowse=false/-1 |
 | C2 | 规划器原有查询表单与「开始分析」按钮仍在且可用 | ✅ PASS | #plannerView 内 16 个原有控件全部存在且未被隐藏：citySearch, startDate, endDate, dateMode, tripDays, daysFitOnly, provinceSel, tmax, tmin, rainDays, pref, originSel, modeSel, btnAnalyze, btnAll, queryHint；「🔍 开始分析」为可用 BUTTON（display=block, disabled=false, cursor=pointer）；#ci… |
@@ -124,7 +124,7 @@ getView=browse；hash=#browse；#browseView display=block/aria-hidden=false；#p
 ### A5 · ✅ PASS — 高星组件生效：Lucide 图标替换 / Fuse 可用
 
 ```text
-#browseView 内 <i data-lucide> 残留 0 个，已替换为 <svg class="sh-ico"> 108 个；window.Fuse=function；BrowseApp 就绪=true
+#browseView 内 <i data-lucide> 残留 0 个，已替换为 <svg class="sh-ico"> 111 个；window.Fuse=function；BrowseApp 就绪=true
 ```
 
 ### B1 · ✅ PASS — 数据规模：31 省 / 337 城 / 7 大分区
@@ -166,7 +166,7 @@ getView=browse；hash=#browse；#browseView display=block/aria-hidden=false；#p
 ### B7 · ✅ PASS — 点击城市打开详情抽屉：亮点/必吃/逐日行程/贴士/天气区
 
 ```text
-点击杭州卡→抽屉 is-open，title=「杭州」，role=dialog aria-modal=true，面包屑「浙江 · 华东」；区块：亮点打卡5 处推荐 / 必吃风味食帖编辑笔记 / 逐日行程精选 3 日路线 / 实用贴士编辑贴士；亮点 5（含西湖）、美食笔记 4 条（西湖醋鱼、龙井虾仁、东坡肉、片儿川）、行程 3 天（4项/3项/3项）、贴士 3 条；天气区 .sh-wx-ok：12°C 晴 · 体感 11°C（Open-Meteo 契约桩 12.3°C/晴），4 日预报：今天13° / 3°晴 | 明天14° / 4°大致晴朗 | 周三12° / 3°多云 | 周四10° / 1°小雨；来源「实时天气 · Open-Meteo · 22:50 获取」；焦点在 #shDrawer，html.sh-modal-open=true
+点击杭州卡→抽屉 is-open，title=「杭州」，role=dialog aria-modal=true，面包屑「浙江 · 华东」；区块：亮点打卡5 处推荐 / 必吃风味食帖编辑笔记 / 逐日行程精选 3 日路线 / 实用贴士编辑贴士；亮点 5（含西湖）、美食笔记 4 条（西湖醋鱼、龙井虾仁、东坡肉、片儿川）、行程 3 天（4项/3项/3项）、贴士 3 条；天气区 .sh-wx-ok：12°C 晴 · 体感 11°C（Open-Meteo 契约桩 12.3°C/晴），4 日预报：今天13° / 3°晴 | 明天14° / 4°大致晴朗 | 周三12° / 3°多云 | 周四10° / 1°小雨；来源「实时天气 · Open-Meteo · 10:09 获取」；焦点在 #shDrawer，html.sh-modal-open=true
 ```
 
 ### B8 · ✅ PASS — 收藏杭州 → localStorage → 刷新（新文档）后仍在，收藏视图可见
@@ -178,7 +178,7 @@ getView=browse；hash=#browse；#browseView display=block/aria-hidden=false；#p
 ### B9 · ✅ PASS — 随机换城：两次结果不同；关闭按钮 / 遮罩点击 / Esc 均可关闭
 
 ```text
-点击「换一座城」→ 抽屉打开「宿迁」(p321300)；关闭按钮 → 抽屉 hidden、sh-modal-open 移除、detailCityId=null；再次随机 →「徐州」(p320300)，与上次不同；点击遮罩 → 关闭；第三次 →「忻州」，Esc → 关闭
+点击「换一座城」→ 抽屉打开「常德」(p430700)；关闭按钮 → 抽屉 hidden、sh-modal-open 移除、detailCityId=null；再次随机 →「德宏」(p533100)，与上次不同；点击遮罩 → 关闭；第三次 →「滁州」，Esc → 关闭
 ```
 
 ### B10 · ✅ PASS（附加） — 附加：复制行程（剪贴板/降级 toast）
@@ -196,7 +196,7 @@ getView=browse；hash=#browse；#browseView display=block/aria-hidden=false；#p
 ### C2 · ✅ PASS — 规划器原有查询表单与「开始分析」按钮仍在且可用
 
 ```text
-#plannerView 内 16 个原有控件全部存在且未被隐藏：citySearch, startDate, endDate, dateMode, tripDays, daysFitOnly, provinceSel, tmax, tmin, rainDays, pref, originSel, modeSel, btnAnalyze, btnAll, queryHint；「🔍 开始分析」为可用 BUTTON（display=block, disabled=false, cursor=pointer）；#citySearch(display=inline-block) / #startDate=2026-12-28 / #endDate=2027-01-03 / #provinceSel 32 项 / #tmax=26 #tmin=15 #rainDays=2 / #daysFitOnly checked；#queryHint「共收录 337 个精选旅游城市（手机版）」；.query-card 存在；#modeBadge「预览模式」
+#plannerView 内 16 个原有控件全部存在且未被隐藏：citySearch, startDate, endDate, dateMode, tripDays, daysFitOnly, provinceSel, tmax, tmin, rainDays, pref, originSel, modeSel, btnAnalyze, btnAll, queryHint；「🔍 开始分析」为可用 BUTTON（display=block, disabled=false, cursor=pointer）；#citySearch(display=inline-block) / #startDate=2027-01-02 / #endDate=2027-01-08 / #provinceSel 32 项 / #tmax=26 #tmin=15 #rainDays=2 / #daysFitOnly checked；#queryHint「共收录 337 个精选旅游城市（手机版）」；.query-card 存在；#modeBadge「预览模式」
 ```
 
 ### C3 · ✅ PASS — Tab 键盘左右键 + 切到规划器再切回保留省市钻取状态
@@ -263,7 +263,7 @@ highlights(5) = 01西湖 / 02灵隐寺 / 03西溪湿地 / 04宋城 / 05河坊街
 foodNotes(4) = 西湖醋鱼 / 龙井虾仁 / 东坡肉 / 片儿川
 days(3) = 西湖十景慢慢走[4项] | 灵隐禅意与龙井茶香[3项] | 西溪湿地与运河夜色[3项]
 tips(3) = 西湖周边周末与节假日人流大，建议早出晚归，多利用环湖公交与地铁，景区内步行加共享单车最灵活。 / 灵隐寺、西溪湿地等需购票或预约，具体以官方渠道为准；进寺礼佛着装得体。 / 杭州梅雨季（6月前后）多雨潮湿，夏季闷热，随身带伞；春季赏花、秋季桂香是最佳时节。
-weather = sh-wx sh-wx-ok | 12°C | 晴 · 体感 11°C | 今天13° / 3°晴 ; 明天14° / 4°大致晴朗 ; 周三12° / 3°多云 ; 周四10° / 1°小雨 | 实时天气 · Open-Meteo · 22:50 获取
+weather = sh-wx sh-wx-ok | 12°C | 晴 · 体感 11°C | 今天13° / 3°晴 ; 明天14° / 4°大致晴朗 ; 周三12° / 3°多云 ; 周四10° / 1°小雨 | 实时天气 · Open-Meteo · 10:09 获取
 ```
 
 ### 附：首张城市卡 DOM 摘要
