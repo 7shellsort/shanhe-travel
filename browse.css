@@ -415,11 +415,30 @@ html.sh-modal-open body {
   border-bottom: 1px solid var(--sh-line);
   box-shadow: 0 6px 18px rgba(28, 58, 47, .05);
 }
+.sh-tagbar-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding-top: 15px;
+}
+.sh-tagbar-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--sh-ink);
+  font-family: var(--sh-serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.sh-tagbar-kicker .sh-ico { width: 18px; height: 18px; color: var(--sh-cinnabar); }
+.sh-tagbar-sub { color: var(--sh-muted); font-size: 12.5px; }
 .sh-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-top: 16px;
+  padding-top: 10px;
   padding-bottom: 16px;
 }
 .sh-chip {
@@ -478,6 +497,49 @@ html.sh-modal-open body {
 }
 .sh-section { margin-bottom: 40px; }
 .sh-regions { margin-bottom: 44px; }
+.sh-prov-fold {
+  margin: 6px 0 42px;
+  border: 1px solid var(--sh-line-2);
+  border-radius: var(--sh-radius);
+  background: rgba(255, 253, 248, .62);
+  overflow: hidden;
+}
+.sh-prov-fold-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background-color .16s ease;
+}
+.sh-prov-fold-summary::-webkit-details-marker { display: none; }
+.sh-prov-fold-summary:hover { background: rgba(30, 77, 62, .04); }
+.sh-prov-fold-summary:focus-visible { outline: 2px solid var(--sh-gold); outline-offset: -2px; }
+.sh-prov-fold-ico {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(30, 77, 62, .08);
+  color: var(--sh-green);
+}
+.sh-prov-fold-ico .sh-ico { width: 17px; height: 17px; }
+.sh-prov-fold-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sh-prov-fold-txt b { color: var(--sh-ink); font-family: var(--sh-serif); font-size: 15px; letter-spacing: .02em; }
+.sh-prov-fold-txt em { color: var(--sh-muted); font-size: 12px; font-style: normal; line-height: 1.5; }
+.sh-prov-fold-arrow { margin-left: auto; color: var(--sh-muted); transition: transform .18s ease; }
+.sh-prov-fold-arrow .sh-ico { width: 17px; height: 17px; }
+.sh-prov-fold[open] .sh-prov-fold-arrow { transform: rotate(90deg); }
+.sh-prov-fold-body {
+  padding: 0 18px 18px;
+  border-top: 1px solid var(--sh-line);
+}
+.sh-prov-fold-body .sh-regions { margin-bottom: 0; padding-top: 18px; }
 .sh-hero-copy { min-width: 0; }
 .sh-btn-label { white-space: nowrap; }
 .sh-sec-head {
@@ -1743,6 +1805,12 @@ html.sh-modal-open body {
   .sh-stat b { font-size: 25px; }
   .sh-stat span { font-size: 11.5px; letter-spacing: .06em; }
   .sh-chips { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+  .sh-tagbar-head { padding-top: 13px; }
+  .sh-tagbar-kicker { font-size: 15px; }
+  .sh-prov-fold { margin-bottom: 32px; }
+  .sh-prov-fold-summary { padding: 13px 14px; gap: 10px; }
+  .sh-prov-fold-ico { width: 30px; height: 30px; }
+  .sh-prov-fold-body { padding: 0 12px 14px; }
   .sh-stage { padding-top: 22px; }
   .sh-section { margin-bottom: 30px; }
   .sh-sec-head { margin-bottom: 14px; }
